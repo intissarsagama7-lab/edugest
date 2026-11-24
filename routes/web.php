@@ -7,6 +7,8 @@ use App\Http\Controllers\SalleController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ClasseController;
 use App\Http\Controllers\EleveController;
+use App\Http\Controllers\AffectationController;
+use App\Http\Controllers\EnseignantController;
 // --- Invités ---
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -31,6 +33,11 @@ Route::middleware(['auth', 'role'])->group(function () {
             Route::resource('classes', ClasseController::class)
             ->parameters(['classes' => 'classe'])
             ->except('show');
+                    Route::resource('enseignants', EnseignantController::class);
+        Route::post('enseignants/{enseignant}/affectations', [AffectationController::class, 'store'])
+            ->name('affectations.store');
+        Route::delete('affectations/{affectation}', [AffectationController::class, 'destroy'])
+            ->name('affectations.destroy');
     });
         // Administration + Direction + Comptable (secrétariat)
     Route::middleware('role:admin,directeur,comptable')->group(function () {

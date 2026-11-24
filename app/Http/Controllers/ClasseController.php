@@ -59,6 +59,7 @@ class ClasseController extends Controller
     }
 
     /** Suppression contrôlée : impossible si des élèves sont encore affectés */
+       /** Suppression contrôlée */
     public function destroy(Classe $classe)
     {
         $nb = $classe->eleves()->count();
@@ -66,7 +67,16 @@ class ClasseController extends Controller
             return back()->with('error', "Impossible de supprimer : {$nb} élève(s) sont encore affectés à cette classe. Réaffectez-les d'abord.");
         }
 
-        $classe->delete();
+        if ($classe->evaluations()->exists() || $classe->creneaux()->exists()) {
+            return back()->with('error', 'Impossible de supprimer : cette classe possède un emploi du temps ou des évaluations (historique à conserver).');
+        }
+
+        if ($classe->affectations()->exists()) {
+            return back()->with('error', 'Impossible de supprimer : retirez d\'abord les affectations enseignants de cette classe.');
+        }
+
+        // Aucune donnée historique : suppression définitive (libère le nom de la classe)
+        $classe->forceDelete();
 
         return redirect()->route('classes.index')->with('success', 'Classe supprimée.');
     }
