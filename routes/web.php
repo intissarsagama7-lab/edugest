@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SalleController;
 use Illuminate\Support\Facades\Route;
 
 // --- Invités ---
@@ -17,8 +18,8 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Step 4+ : les modules seront ajoutés ici, par groupe de rôles, ex. :
-    // Route::middleware('role:admin,directeur')->group(function () {
-    //     Route::resource('classes', ClasseController::class);
-    // });
+    // Administration seulement
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('salles', SalleController::class)->except('show');
+    });
 });
