@@ -5,7 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MatiereController;
 use App\Http\Controllers\SalleController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\ClasseController;
 // --- Invités ---
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -27,5 +27,9 @@ Route::middleware(['auth', 'role'])->group(function () {
     // Administration + Direction
     Route::middleware('role:admin,directeur')->group(function () {
         Route::resource('matieres', MatiereController::class)->except('show');
+            Route::resource('classes', ClasseController::class)
+            ->parameters(['classes' => 'classe'])
+            ->except('show');
     });
+    
 });
