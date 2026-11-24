@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MatiereController;
 use App\Http\Controllers\SalleController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,5 +22,10 @@ Route::middleware(['auth', 'role'])->group(function () {
     // Administration seulement
     Route::middleware('role:admin')->group(function () {
         Route::resource('salles', SalleController::class)->except('show');
+    });
+
+    // Administration + Direction
+    Route::middleware('role:admin,directeur')->group(function () {
+        Route::resource('matieres', MatiereController::class)->except('show');
     });
 });
