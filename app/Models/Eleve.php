@@ -58,4 +58,16 @@ class Eleve extends Model
     {
         return $this->hasMany(Depot::class);
     }
+        /** Parents / tuteurs de l'élève */
+    public function parents(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'parent_eleve', 'eleve_id', 'parent_id')
+            ->withPivot('lien')->withTimestamps();
+    }
+
+    /** Nom complet */
+    public function getNomCompletAttribute(): string
+    {
+        return "{$this->prenom} {$this->nom}";
+    }
 }
