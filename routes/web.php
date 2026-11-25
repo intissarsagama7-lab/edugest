@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BulletinController;
 use App\Http\Controllers\FraisController;
 use App\Http\Controllers\PaiementController;
+use App\Http\Controllers\MessageController;
 
 // --- Invités ---
 Route::middleware('guest')->group(function () {
@@ -26,6 +27,10 @@ Route::redirect('/', '/dashboard');
 Route::middleware(['auth', 'role'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        // Messagerie : tous les rôles (les droits sont contrôlés dans le controller)
+    Route::resource('messages', MessageController::class);
+    Route::patch('messages/{message}/traiter', [MessageController::class, 'traiter'])
+        ->middleware('role:admin,directeur')->name('messages.traiter');
 
     // Administration seulement
     Route::middleware('role:admin')->group(function () {

@@ -29,15 +29,19 @@ class DashboardController extends Controller
 
         $enfants = $user->hasRole('parent') ? $user->enfants()->with('classe')->get() : collect();
 
-        // 5 derniers messages reçus (non masqués)
+                // 5 derniers messages reçus (envoyés, non masqués)
         $messages = MessageRecipient::with('message.sender')
             ->where('user_id', $user->id)
             ->whereNull('hidden_at')
+            ->whereHas('message', fn ($q) => $q->where('statut', '!=', 'brouillon'))
             ->latest()
             ->take(5)
             ->get();
 
-        $nonLus = MessageRecipient::where('user_id', $user->id)->whereNull('read_at')->whereNull('hidden_at')->count();
+        $nonLus = MessageRecipient::where('user_id', $user->id)
+            ->whereNull('read_at')->whereNull('hidden_at')
+            ->whereHas('message', fn ($q) => $q->where('statut', '!=', 'brouillon'))
+            ->count();
 
         return view('dashboard', compact('user', 'stats', 'enfants', 'messages', 'nonLus'));
     }

@@ -23,6 +23,10 @@
 @php
     $user = auth()->user();
     $menu = collect(config('menu'))->filter(fn ($i) => in_array('*', $i['roles']) || in_array($user->role, $i['roles']));
+        $nonLusMenu = \App\Models\MessageRecipient::where('user_id', $user->id)
+        ->whereNull('read_at')->whereNull('hidden_at')
+        ->whereHas('message', fn ($q) => $q->where('statut', '!=', 'brouillon'))
+        ->count();
 @endphp
 <div class="d-lg-flex">
     {{-- Sidebar --}}
@@ -41,6 +45,9 @@
                     <a class="nav-link {{ $exists ? '' : 'disabled' }} {{ request()->routeIs(str_replace('.index', '.*', $item['route'])) ? 'active' : '' }}"
                        href="{{ $exists ? route($item['route']) : '#' }}">
                         <i class="bi bi-{{ $item['icon'] }} me-2"></i>{{ $item['label'] }}
+                        @if ($item['route'] === 'messages.index' && $nonLusMenu > 0)
+                            <span class="badge text-bg-danger float-end">{{ $nonLusMenu }}</span>
+                        @endif
                     </a>
                 </li>
             @endforeach
