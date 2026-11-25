@@ -19,6 +19,7 @@ return [
     ['label' => 'Bulletins',        'icon' => 'file-earmark-text', 'route' => 'bulletins.index', 'roles' => ['admin', 'directeur', 'parent', 'eleve']],    ['label' => 'Absences',         'icon' => 'calendar-x',     'route' => 'absences.index',     'roles' => ['admin', 'directeur', 'enseignant', 'parent']],
     ['label' => 'Devoirs',          'icon' => 'pencil-square',  'route' => 'devoirs.index',      'roles' => ['enseignant', 'parent', 'eleve']],
     ['label' => 'Paiements',        'icon' => 'cash-coin',      'route' => 'paiements.index',    'roles' => ['admin', 'comptable', 'parent']],
+    ['label' => 'Grille tarifaire', 'icon' => 'tags',          'route' => 'frais.index',        'roles' => ['admin', 'comptable']],
     ['label' => 'Messagerie',       'icon' => 'chat-dots',      'route' => 'messages.index',     'roles' => ['*']],
     ['label' => 'Annonces',         'icon' => 'megaphone',      'route' => 'annonces.index',     'roles' => ['*']],
 

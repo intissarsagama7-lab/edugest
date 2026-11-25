@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Classe;
 use App\Models\Eleve;
 use App\Models\Enseignant;
+use App\Models\MessageRecipient;
 use Illuminate\Http\Request;
 
 /**
@@ -19,7 +20,6 @@ class DashboardController extends Controller
 
         $stats = [];
         if ($user->hasRole('admin', 'directeur', 'comptable')) {
-            // Le scope multi-école filtre automatiquement sur l'école de l'utilisateur
             $stats = [
                 'eleves'      => Eleve::where('statut', 'actif')->count(),
                 'enseignants' => Enseignant::count(),
@@ -29,6 +29,16 @@ class DashboardController extends Controller
 
         $enfants = $user->hasRole('parent') ? $user->enfants()->with('classe')->get() : collect();
 
-        return view('dashboard', compact('user', 'stats', 'enfants'));
+        // 5 derniers messages reçus (non masqués)
+        $messages = MessageRecipient::with('message.sender')
+            ->where('user_id', $user->id)
+            ->whereNull('hidden_at')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $nonLus = MessageRecipient::where('user_id', $user->id)->whereNull('read_at')->whereNull('hidden_at')->count();
+
+        return view('dashboard', compact('user', 'stats', 'enfants', 'messages', 'nonLus'));
     }
 }

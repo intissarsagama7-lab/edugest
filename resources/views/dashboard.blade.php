@@ -38,4 +38,25 @@
             @endforelse
         </ul>
     @endif
+        <h2 class="h6 mt-4 d-flex align-items-center gap-2">
+        Derniers messages
+        @if ($nonLus > 0)<span class="badge text-bg-danger">{{ $nonLus }} non lu(s)</span>@endif
+    </h2>
+    <div class="list-group shadow-sm">
+        @forelse ($messages as $r)
+            <details class="list-group-item">
+                <summary class="d-flex justify-content-between" style="cursor: pointer">
+                    <span>
+                        @if (! $r->read_at)<i class="bi bi-circle-fill text-primary small me-1"></i>@endif
+                        <strong>{{ $r->message->objet }}</strong>
+                        <span class="text-muted small">— {{ $r->message->sender->name }}</span>
+                    </span>
+                    <small class="text-muted">{{ $r->message->sent_at?->format('d/m/Y H:i') }}</small>
+                </summary>
+                <div class="mt-2 small" style="white-space: pre-line">{!! preg_replace('~(https?://\S+)~', '<a href="$1">$1</a>', e($r->message->corps)) !!}</div>
+            </details>
+        @empty
+            <div class="list-group-item text-muted">Aucun message.</div>
+        @endforelse
+    </div>
 @endsection

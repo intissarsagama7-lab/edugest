@@ -11,6 +11,8 @@ use App\Http\Controllers\MatiereController;
 use App\Http\Controllers\SalleController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BulletinController;
+use App\Http\Controllers\FraisController;
+use App\Http\Controllers\PaiementController;
 
 // --- Invités ---
 Route::middleware('guest')->group(function () {
@@ -65,5 +67,17 @@ Route::middleware(['auth', 'role'])->group(function () {
             ->whereNumber('trimestre')->name('bulletins.show');
         Route::get('bulletins/{eleve}/{trimestre}/pdf', [BulletinController::class, 'pdf'])
             ->whereNumber('trimestre')->name('bulletins.pdf');
+    });
+        // Finance : Admin + Comptable
+    Route::middleware('role:admin,comptable')->group(function () {
+        Route::resource('frais', FraisController::class)
+            ->parameters(['frais' => 'frais'])
+            ->except('show');
+            Route::resource('paiements', PaiementController::class)->except(['index', 'show']);
+    });
+        // Paiements : liste + reçu (Admin + Comptable + Parent)
+    Route::middleware('role:admin,comptable,parent')->group(function () {
+        Route::get('paiements', [PaiementController::class, 'index'])->name('paiements.index');
+        Route::get('paiements/{paiement}/recu', [PaiementController::class, 'recu'])->name('paiements.recu');
     });
 });
