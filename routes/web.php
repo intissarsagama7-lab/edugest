@@ -1,14 +1,17 @@
 <?php
 
+use App\Http\Controllers\AffectationController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ClasseController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EleveController;
+use App\Http\Controllers\EnseignantController;
+use App\Http\Controllers\EvaluationController;
 use App\Http\Controllers\MatiereController;
 use App\Http\Controllers\SalleController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ClasseController;
-use App\Http\Controllers\EleveController;
-use App\Http\Controllers\AffectationController;
-use App\Http\Controllers\EnseignantController;
+use App\Http\Controllers\BulletinController;
+
 // --- Invités ---
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
@@ -30,20 +33,37 @@ Route::middleware(['auth', 'role'])->group(function () {
     // Administration + Direction
     Route::middleware('role:admin,directeur')->group(function () {
         Route::resource('matieres', MatiereController::class)->except('show');
-            Route::resource('classes', ClasseController::class)
+        Route::resource('classes', ClasseController::class)
             ->parameters(['classes' => 'classe'])
             ->except('show');
-                    Route::resource('enseignants', EnseignantController::class);
+        Route::resource('enseignants', EnseignantController::class);
         Route::post('enseignants/{enseignant}/affectations', [AffectationController::class, 'store'])
             ->name('affectations.store');
         Route::delete('affectations/{affectation}', [AffectationController::class, 'destroy'])
             ->name('affectations.destroy');
     });
-        // Administration + Direction + Comptable (secrétariat)
+
+    // Administration + Direction + Comptable (secrétariat)
     Route::middleware('role:admin,directeur,comptable')->group(function () {
         Route::resource('eleves', EleveController::class)
             ->parameters(['eleves' => 'eleve'])
             ->except('show');
     });
-    
+
+    // Évaluations et notes : Admin + Direction + Enseignant
+    Route::middleware('role:admin,directeur,enseignant')->group(function () {
+        Route::resource('evaluations', EvaluationController::class)->except('show');
+        Route::get('evaluations/{evaluation}/notes', [EvaluationController::class, 'notes'])
+            ->name('evaluations.notes');
+        Route::post('evaluations/{evaluation}/notes', [EvaluationController::class, 'saveNotes'])
+            ->name('evaluations.notes.save');
+    });
+        // Bulletins : Admin + Direction + Parent + Élève
+    Route::middleware('role:admin,directeur,parent,eleve')->group(function () {
+        Route::get('bulletins', [BulletinController::class, 'index'])->name('bulletins.index');
+        Route::get('bulletins/{eleve}/{trimestre}', [BulletinController::class, 'show'])
+            ->whereNumber('trimestre')->name('bulletins.show');
+        Route::get('bulletins/{eleve}/{trimestre}/pdf', [BulletinController::class, 'pdf'])
+            ->whereNumber('trimestre')->name('bulletins.pdf');
+    });
 });
