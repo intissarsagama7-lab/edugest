@@ -15,6 +15,7 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\SalleController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AbsenceController;
 
 // --- Invités ---
 Route::middleware('guest')->group(function () {
@@ -95,5 +96,19 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::middleware('role:admin,comptable,parent')->group(function () {
         Route::get('paiements', [PaiementController::class, 'index'])->name('paiements.index');
         Route::get('paiements/{paiement}/recu', [PaiementController::class, 'recu'])->name('paiements.recu');
+    });
+        // Absences
+    Route::middleware('role:admin,directeur,enseignant,parent')->group(function () {
+        Route::get('absences', [AbsenceController::class, 'index'])->name('absences.index');
+    });
+    Route::middleware('role:admin,directeur,enseignant')->group(function () {
+        Route::get('absences/appel', [AbsenceController::class, 'appel'])->name('absences.appel');
+        Route::post('absences/appel', [AbsenceController::class, 'saveAppel'])->name('absences.appel.save');
+    });
+    Route::middleware('role:admin,directeur,parent')->group(function () {
+        Route::patch('absences/{absence}/justifier', [AbsenceController::class, 'justifier'])->name('absences.justifier');
+    });
+    Route::middleware('role:admin,directeur')->group(function () {
+        Route::delete('absences/{absence}', [AbsenceController::class, 'destroy'])->name('absences.destroy');
     });
 });
