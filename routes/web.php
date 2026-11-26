@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AffectationController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\BiController;
 use App\Http\Controllers\BulletinController;
 use App\Http\Controllers\ClasseController;
 use App\Http\Controllers\CreneauController;
@@ -110,5 +111,17 @@ Route::middleware(['auth', 'role'])->group(function () {
     });
     Route::middleware('role:admin,directeur')->group(function () {
         Route::delete('absences/{absence}', [AbsenceController::class, 'destroy'])->name('absences.destroy');
+    });
+
+    // Business Intelligence & Aide à la décision : Admin + Direction
+    Route::middleware('role:admin,directeur')->prefix('bi')->name('bi.')->group(function () {
+        Route::redirect('/', '/bi/general')->name('index');
+        Route::get('general', [BiController::class, 'general'])->name('general');
+        Route::get('financier', [BiController::class, 'financier'])->name('financier');
+        Route::get('pedagogique', [BiController::class, 'pedagogique'])->name('pedagogique');
+        Route::get('absences', [BiController::class, 'absences'])->name('absences');
+        Route::get('risques', [BiController::class, 'risques'])->name('risques');
+        Route::post('risques/alertes', [BiController::class, 'alertes'])->name('risques.alertes');
+        Route::get('strategique', [BiController::class, 'strategique'])->name('strategique');
     });
 });
