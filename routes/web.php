@@ -2,18 +2,19 @@
 
 use App\Http\Controllers\AffectationController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\BulletinController;
 use App\Http\Controllers\ClasseController;
+use App\Http\Controllers\CreneauController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EleveController;
 use App\Http\Controllers\EnseignantController;
 use App\Http\Controllers\EvaluationController;
+use App\Http\Controllers\FraisController;
 use App\Http\Controllers\MatiereController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\SalleController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\BulletinController;
-use App\Http\Controllers\FraisController;
-use App\Http\Controllers\PaiementController;
-use App\Http\Controllers\MessageController;
 
 // --- Invités ---
 Route::middleware('guest')->group(function () {
@@ -27,10 +28,14 @@ Route::redirect('/', '/dashboard');
 Route::middleware(['auth', 'role'])->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        // Messagerie : tous les rôles (les droits sont contrôlés dans le controller)
+
+    // Messagerie : tous les rôles (les droits sont contrôlés dans le controller)
     Route::resource('messages', MessageController::class);
     Route::patch('messages/{message}/traiter', [MessageController::class, 'traiter'])
         ->middleware('role:admin,directeur')->name('messages.traiter');
+
+    // Emploi du temps : consultation pour tous
+    Route::get('creneaux', [CreneauController::class, 'index'])->name('creneaux.index');
 
     // Administration seulement
     Route::middleware('role:admin')->group(function () {
@@ -48,6 +53,9 @@ Route::middleware(['auth', 'role'])->group(function () {
             ->name('affectations.store');
         Route::delete('affectations/{affectation}', [AffectationController::class, 'destroy'])
             ->name('affectations.destroy');
+        Route::resource('creneaux', CreneauController::class)
+            ->parameters(['creneaux' => 'creneau'])
+            ->except(['index', 'show']);
     });
 
     // Administration + Direction + Comptable (secrétariat)
@@ -65,7 +73,8 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::post('evaluations/{evaluation}/notes', [EvaluationController::class, 'saveNotes'])
             ->name('evaluations.notes.save');
     });
-        // Bulletins : Admin + Direction + Parent + Élève
+
+    // Bulletins : Admin + Direction + Parent + Élève
     Route::middleware('role:admin,directeur,parent,eleve')->group(function () {
         Route::get('bulletins', [BulletinController::class, 'index'])->name('bulletins.index');
         Route::get('bulletins/{eleve}/{trimestre}', [BulletinController::class, 'show'])
@@ -73,14 +82,16 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::get('bulletins/{eleve}/{trimestre}/pdf', [BulletinController::class, 'pdf'])
             ->whereNumber('trimestre')->name('bulletins.pdf');
     });
-        // Finance : Admin + Comptable
+
+    // Finance : Admin + Comptable
     Route::middleware('role:admin,comptable')->group(function () {
         Route::resource('frais', FraisController::class)
             ->parameters(['frais' => 'frais'])
             ->except('show');
-            Route::resource('paiements', PaiementController::class)->except(['index', 'show']);
+        Route::resource('paiements', PaiementController::class)->except(['index', 'show']);
     });
-        // Paiements : liste + reçu (Admin + Comptable + Parent)
+
+    // Paiements : liste + reçu (Admin + Comptable + Parent)
     Route::middleware('role:admin,comptable,parent')->group(function () {
         Route::get('paiements', [PaiementController::class, 'index'])->name('paiements.index');
         Route::get('paiements/{paiement}/recu', [PaiementController::class, 'recu'])->name('paiements.recu');
